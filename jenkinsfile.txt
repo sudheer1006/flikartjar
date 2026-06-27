@@ -1,0 +1,76 @@
+pipeline {
+
+    agent any
+
+    tools {
+        maven 'Maven-3.9.6'
+        jdk 'JDK-17'
+    }
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/example/my-java-app.git'
+            }
+        }
+
+
+        stage('Check Maven Version') {
+            steps {
+                sh 'mvn -version'
+            }
+        }
+
+
+        stage('Clean') {
+            steps {
+                sh 'mvn clean'
+            }
+        }
+
+
+        stage('Compile') {
+            steps {
+                sh 'mvn compile'
+            }
+        }
+
+
+        stage('Unit Testing') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+
+        stage('Package Application') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+
+
+        stage('Archive Artifact') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar',
+                                 fingerprint: true
+            }
+        }
+
+    }
+
+
+    post {
+
+        success {
+            echo 'Build completed successfully'
+        }
+
+        failure {
+            echo 'Build failed'
+        }
+
+    }
+}
